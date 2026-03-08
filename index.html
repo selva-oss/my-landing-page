@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowCrux — Automate the Work That's Draining Your Team</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Space+Mono:wght@400;700&family=Instrument+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Base — dark navy (V2 dominant) */
+      --navy:        #0A0F1E;
+      --navy-mid:    #111827;
+      --navy-light:  #1E293B;
+      --navy-card:   #0F1629;
+      --blue:        #2563EB;
+      --blue-hover:  #1D4ED8;
+      --blue-faint:  rgba(37,99,235,0.12);
+      --blue-border: rgba(37,99,235,0.28);
+      /* Warm accent — terracotta (V1 sections) */
+      --terra:       #C1440E;
+      --terra-hover: #9E3509;
+      --terra-light: #E8652A;
+      --terra-faint: rgba(193,68,14,0.10);
+      --terra-border:rgba(193,68,14,0.30);
+      --gold:        #D4A843;
+      --gold-faint:  rgba(212,168,67,0.12);
+      /* Neutral */
+      --white:       #FFFFFF;
+      --grey-bg:     #F4F6FA;
+      --grey-border: #E2E8F0;
+      --grey-text:   #64748B;
+      --green:       #16A34A;
+      --green-light: #DCFCE7;
+      --red:         #DC2626;
+      /* Typography */
+      --serif:  'Playfair Display', Georgia, serif;
+      --mono:   'Space Mono', monospace;
+      --sans:   'Instrument Sans', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--navy);
+      color: var(--white);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ─── FADE-IN ANIMATION ─── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .fd1 { transition-delay: 0.08s; }
+    .fd2 { transition-delay: 0.16s; }
+    .fd3 { transition-delay: 0.24s; }
+    .fd4 { transition-delay: 0.32s; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,15,30,0.94);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 0 24px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: var(--mono); font-size: 18px; font-weight: 700;
+      color: var(--white); text-decoration: none; letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--blue); }
+    .nav-links {
+      display: flex; gap: 28px; list-style: none; align-items: center;
+    }
+    .nav-links a {
+      font-size: 14px; font-weight: 500;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: var(--blue) !important; color: var(--white) !important;
+      padding: 8px 20px; border-radius: 6px;
+      font-weight: 600 !important; transition: background 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--blue-hover) !important; }
+    .nav-hamburger {
+      display: none; cursor: pointer; background: none; border: none;
+      flex-direction: column; gap: 5px; padding: 4px;
+    }
+    .nav-hamburger span { width: 22px; height: 2px; background: var(--white); border-radius: 2px; display: block; }
+    .nav-mobile { display: none; }
+
+    /* ─── HERO (V2 — data-led) ─── */
+    #hero {
+      background: var(--navy);
+      padding: 100px 24px 80px;
+      position: relative; overflow: hidden;
+    }
+    #hero::before {
+      content: ''; position: absolute;
+      top: -160px; right: -200px;
+      width: 640px; height: 640px;
+      background: radial-gradient(circle, rgba(37,99,235,0.14) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    #hero::after {
+      content: ''; position: absolute;
+      bottom: -120px; left: -160px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(37,99,235,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 900px; margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600; letter-spacing: 1.8px;
+      text-transform: uppercase; color: var(--blue);
+      background: var(--blue-faint); border: 1px solid var(--blue-border);
+      padding: 6px 14px; border-radius: 100px; margin-bottom: 32px;
+    }
+    .hero-eyebrow::before {
+      content: '●'; font-size: 8px;
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+
+    .hero-headline {
+      font-family: var(--mono);
+      font-size: clamp(32px, 5.5vw, 68px);
+      font-weight: 700; line-height: 1.08;
+      letter-spacing: -1.5px; margin-bottom: 28px;
+    }
+    .hero-headline .stat {
+      color: var(--blue);
+      text-decoration: underline;
+      text-decoration-color: rgba(37,99,235,0.45);
+      text-underline-offset: 6px;
+    }
+    .hero-cost-callout {
+      background: rgba(37,99,235,0.08);
+      border: 1px solid var(--blue-border);
+      border-radius: 10px; padding: 18px 22px;
+      margin-bottom: 40px; max-width: 680px;
+    }
+    .hero-cost-callout p {
+      font-size: 15px; color: rgba(255,255,255,0.82); line-height: 1.72;
+    }
+    .hero-cost-callout strong { color: var(--white); font-weight: 700; }
+    .hero-cost-callout .mono { font-family: var(--mono); color: #60A5FA; font-size: 14px; }
+    .hero-ctas {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      align-items: center; margin-bottom: 40px;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--blue); color: var(--white);
+      padding: 14px 26px; border-radius: 8px;
+      font-weight: 600; font-size: 15px; text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: var(--blue-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; color: rgba(255,255,255,0.75);
+      padding: 14px 22px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.18);
+      font-weight: 500; font-size: 15px; text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.4); color: var(--white); }
+    .trust-bar {
+      display: flex; flex-wrap: wrap; gap: 20px; align-items: center;
+    }
+    .trust-label { font-size: 12px; color: rgba(255,255,255,0.4); letter-spacing: 0.05em; }
+    .trust-items { display: flex; flex-wrap: wrap; gap: 16px; }
+    .trust-item {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 13px; color: rgba(255,255,255,0.65);
+    }
+    .trust-item svg { flex-shrink: 0; }
+
+    /* ─── SECTION COMMON ─── */
+    .section-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 24px;
+    }
+    .section-tag {
+      display: inline-block;
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    .tag-blue { background: var(--blue-faint); border: 1px solid var(--blue-border); color: var(--blue); }
+    .tag-terra { background: var(--terra-faint); border: 1px solid var(--terra-border); color: var(--terra-light); }
+    .section-headline {
+      font-size: clamp(24px, 3.5vw, 40px);
+      font-weight: 700; line-height: 1.15; margin-bottom: 16px;
+    }
+    .section-headline.serif { font-family: var(--serif); }
+    .section-sub {
+      font-size: 16px; color: rgba(255,255,255,0.62);
+      max-width: 620px; line-height: 1.72; margin-bottom: 48px;
+    }
+    .section-sub.dark { color: var(--grey-text); }
+
+    /* ─── FOUNDER STORY (V1 — terracotta warm) ─── */
+    #story {
+      background: #0C0805;
+      padding: 96px 0;
+      border-top: 1px solid rgba(193,68,14,0.15);
+      border-bottom: 1px solid rgba(193,68,14,0.15);
+    }
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 56px; align-items: start;
+    }
+    .story-label {
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--terra-light);
+      background: var(--terra-faint); border: 1px solid var(--terra-border);
+      padding: 4px 10px; border-radius: 4px;
+      display: inline-block; margin-bottom: 20px;
+    }
+    .story-headline {
+      font-family: var(--serif);
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 700; line-height: 1.2;
+      color: rgba(255,255,255,0.95);
+      margin-bottom: 28px;
+    }
+    .story-text p {
+      font-size: 15px; color: rgba(255,255,255,0.68);
+      line-height: 1.8; margin-bottom: 18px;
+    }
+    .story-text p strong { color: rgba(255,255,255,0.9); }
+    .stat-callout {
+      background: rgba(193,68,14,0.10);
+      border-left: 3px solid var(--terra);
+      border-radius: 0 8px 8px 0;
+      padding: 20px 24px; margin: 24px 0;
+      display: flex; align-items: center; gap: 20px;
+    }
+    .stat-callout-num {
+      font-family: var(--mono); font-size: 52px; font-weight: 700;
+      color: var(--terra); line-height: 1; flex-shrink: 0;
+    }
+    .stat-callout-label {
+      font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.6;
+    }
+    .story-quote {
+      margin-top: 28px;
+      background: rgba(193,68,14,0.06);
+      border: 1px solid rgba(193,68,14,0.2);
+      border-radius: 10px; padding: 22px 24px;
+    }
+    .story-quote blockquote {
+      font-family: var(--serif); font-style: italic;
+      font-size: 16px; color: rgba(255,255,255,0.85);
+      line-height: 1.65; margin-bottom: 16px;
+    }
+    .story-quote blockquote::before { content: '\201C'; }
+    .story-quote blockquote::after  { content: '\201D'; }
+    .quote-author {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .quote-avatar {
+      width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      border: 2px solid var(--terra-border);
+    }
+    .quote-author-name { font-size: 13px; font-weight: 600; color: var(--white); }
+    .quote-author-role { font-size: 12px; color: rgba(255,255,255,0.45); }
+    /* Sidebar cards */
+    .story-sidebar { display: flex; flex-direction: column; gap: 16px; }
+    .sidebar-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 18px 20px;
+    }
+    .sidebar-card h4 {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: rgba(255,255,255,0.4);
+      margin-bottom: 12px;
+    }
+    .sidebar-card.dark-card {
+      background: rgba(193,68,14,0.08);
+      border-color: var(--terra-border);
+    }
+    .sidebar-card.dark-card h4 { color: var(--gold); }
+    .sidebar-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .sidebar-list li {
+      font-size: 13px; color: rgba(255,255,255,0.60);
+      padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,0.06);
+      line-height: 1.45;
+    }
+    .sidebar-list li:last-child { border-bottom: none; padding-bottom: 0; }
+    .sidebar-card.dark-card .sidebar-list li { color: rgba(255,255,255,0.65); border-color: rgba(255,255,255,0.08); }
+
+    /* ─── FEATURES (V2 — stat-led) ─── */
+    #features {
+      background: var(--navy-mid);
+      padding: 96px 0;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--navy-card);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 28px;
+      transition: border-color 0.2s, transform 0.2s;
+      cursor: default;
+    }
+    .feature-card:hover {
+      border-color: var(--blue-border);
+      transform: translateY(-3px);
+    }
+    .feature-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: var(--blue-faint); border: 1px solid var(--blue-border);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .feature-stat {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      color: var(--blue); letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .feature-title {
+      font-size: 17px; font-weight: 600; color: var(--white);
+      margin-bottom: 10px; line-height: 1.3;
+    }
+    .feature-desc {
+      font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.72;
+    }
+
+    /* ─── HOW IT WORKS (V1 framing) ─── */
+    #how {
+      background: var(--navy);
+      padding: 96px 0;
+      position: relative;
+    }
+    #how::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 900px 500px at 50% 50%, rgba(37,99,235,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .steps-header { text-align: center; margin-bottom: 60px; }
+    .steps-header .section-sub { margin: 0 auto; }
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 0; position: relative;
+    }
+    .steps-grid::before {
+      content: ''; position: absolute;
+      top: 28px; left: calc(100%/6); right: calc(100%/6);
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--blue-border), var(--blue-border), transparent);
+      z-index: 0;
+    }
+    .step-card {
+      background: var(--navy-card);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 32px 28px;
+      margin: 0 10px; position: relative; z-index: 1;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .step-card:hover { border-color: var(--blue-border); transform: translateY(-3px); }
+    .step-number {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      color: var(--blue); letter-spacing: 0.1em;
+      background: var(--blue-faint); border: 1px solid var(--blue-border);
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .step-title {
+      font-size: 18px; font-weight: 600; color: var(--white);
+      margin-bottom: 12px; line-height: 1.3;
+    }
+    .step-desc {
+      font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.72;
+      margin-bottom: 16px;
+    }
+    .step-tag {
+      display: inline-block; font-family: var(--mono); font-size: 10px;
+      font-weight: 700; letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 3px 9px; border-radius: 4px;
+    }
+
+    /* ─── PRICING (V2 framing) ─── */
+    #pricing {
+      background: var(--navy-mid);
+      padding: 96px 0;
+    }
+    .pricing-header { text-align: center; margin-bottom: 52px; }
+    .pricing-header .section-sub { margin: 0 auto; }
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 16px;
+    }
+    .pricing-card {
+      background: var(--navy-card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 28px 22px;
+      display: flex; flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .pricing-card:hover { transform: translateY(-4px); }
+    .pricing-card.popular {
+      background: var(--blue);
+      border-color: transparent;
+      box-shadow: 0 8px 40px rgba(37,99,235,0.35);
+      transform: scale(1.03);
+    }
+    .pricing-card.popular:hover { transform: scale(1.03) translateY(-4px); }
+    .popular-badge {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      background: var(--white); color: var(--blue);
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.08em; padding: 4px 12px; border-radius: 100px;
+      white-space: nowrap;
+    }
+    .plan-name {
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.55); margin-bottom: 12px;
+    }
+    .popular .plan-name { color: rgba(255,255,255,0.85); }
+    .plan-price {
+      display: flex; align-items: flex-end; gap: 3px; margin-bottom: 6px;
+    }
+    .plan-currency { font-family: var(--mono); font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .plan-amount { font-family: var(--mono); font-size: 40px; font-weight: 700; line-height: 1; }
+    .plan-period { font-size: 13px; color: rgba(255,255,255,0.5); padding-bottom: 4px; }
+    .popular .plan-period { color: rgba(255,255,255,0.75); }
+    .plan-roi {
+      font-size: 12px; color: rgba(255,255,255,0.5);
+      display: flex; align-items: center; gap: 5px;
+      margin-bottom: 20px; line-height: 1.4;
+    }
+    .popular .plan-roi { color: rgba(255,255,255,0.8); }
+    .plan-divider { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 0 0 20px; }
+    .popular .plan-divider { border-color: rgba(255,255,255,0.25); }
+    .plan-features { list-style: none; flex: 1; display: flex; flex-direction: column; gap: 9px; margin-bottom: 24px; }
+    .plan-features li {
+      font-size: 13px; color: rgba(255,255,255,0.65);
+      display: flex; align-items: flex-start; gap: 8px; line-height: 1.4;
+    }
+    .popular .plan-features li { color: rgba(255,255,255,0.9); }
+    .plan-features li svg { flex-shrink: 0; margin-top: 2px; }
+    .btn-plan {
+      display: block; width: 100%; text-align: center;
+      padding: 11px 16px; border-radius: 7px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: transparent; color: var(--white);
+      transition: all 0.2s;
+    }
+    .btn-plan:hover { background: rgba(255,255,255,0.08); }
+    .popular .btn-plan { background: var(--white); color: var(--blue); border-color: transparent; }
+    .popular .btn-plan:hover { background: rgba(255,255,255,0.9); }
+    .pricing-note {
+      text-align: center; margin-top: 28px;
+      font-size: 13px; color: rgba(255,255,255,0.35);
+    }
+
+    /* ─── COMPARISON ─── */
+    #comparison {
+      background: var(--white);
+      padding: 96px 0;
+      color: var(--navy);
+    }
+    #comparison .section-tag { background: #EFF6FF; border: 1px solid #BFDBFE; color: var(--blue); }
+    #comparison .section-headline { color: var(--navy); }
+    #comparison .section-sub { color: var(--grey-text); }
+    .comp-table-wrap { overflow-x: auto; }
+    .comp-table {
+      width: 100%; border-collapse: collapse;
+      font-size: 14px;
+    }
+    .comp-table th, .comp-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--grey-border);
+      text-align: left;
+    }
+    .comp-table th {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      background: var(--grey-bg); color: var(--grey-text);
+    }
+    .comp-table th.us-col {
+      background: #EFF6FF; color: var(--blue);
+    }
+    .comp-table td { color: #374151; }
+    .comp-table tr:last-child td { border-bottom: none; }
+    .comp-table tr:hover td { background: #FAFAFA; }
+    .comp-table .us-col { background: rgba(37,99,235,0.03); font-weight: 500; color: var(--navy); }
+    .check { color: var(--green); font-weight: 700; font-size: 15px; }
+    .cross { color: var(--red); font-weight: 700; font-size: 15px; }
+    .partial { color: #D97706; font-size: 13px; }
+
+    /* ─── ABOUT (V1 — mission, terracotta) ─── */
+    #about {
+      background: #0C0805;
+      padding: 96px 0;
+      border-top: 1px solid rgba(193,68,14,0.12);
+    }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 400px;
+      gap: 56px; align-items: start; margin-bottom: 64px;
+    }
+    .about-headline {
+      font-family: var(--serif);
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 700; line-height: 1.2;
+      color: rgba(255,255,255,0.95); margin-bottom: 20px;
+    }
+    .about-intro {
+      font-size: 15px; color: rgba(255,255,255,0.62); line-height: 1.8; margin-bottom: 32px;
+    }
+    .vm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .vm-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; padding: 20px;
+    }
+    .vm-card h4 {
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--terra-light); margin-bottom: 10px;
+    }
+    .vm-card p { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.65; }
+    /* Workflow mockup */
+    .workflow-mockup {
+      background: #0A0A0A;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; overflow: hidden;
+    }
+    .mockup-header {
+      background: rgba(255,255,255,0.04); padding: 10px 14px;
+      display: flex; align-items: center; gap: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .dot-r { width:9px;height:9px;border-radius:50%;background:#FF5F57; }
+    .dot-y { width:9px;height:9px;border-radius:50%;background:#FEBC2E; }
+    .dot-g { width:9px;height:9px;border-radius:50%;background:#28C840; }
+    .mockup-title { font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.4); margin-left: 6px; }
+    .mockup-body { padding: 20px; }
+    .wf-label {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.35); text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .wf-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+    .wf-node {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px; padding: 7px 11px;
+      font-size: 12px; color: rgba(255,255,255,0.6);
+      white-space: nowrap;
+    }
+    .wf-node.active { background: var(--terra-faint); border-color: var(--terra-border); color: var(--terra-light); }
+    .wf-arrow { font-size: 12px; color: rgba(255,255,255,0.25); flex-shrink: 0; }
+    .wf-check { color: var(--green); font-size: 13px; flex-shrink: 0; }
+    .mockup-stats {
+      display: flex; gap: 0;
+      margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 14px;
+    }
+    .ms-item {
+      flex: 1; text-align: center;
+      border-right: 1px solid rgba(255,255,255,0.07);
+    }
+    .ms-item:last-child { border-right: none; }
+    .ms-num { font-family: var(--mono); font-size: 22px; font-weight: 700; }
+    .ms-lbl { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+    /* Team */
+    .team-label {
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.3); margin-bottom: 24px;
+    }
+    .team-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+    .team-card {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 24px; text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .team-card:hover { border-color: var(--terra-border); transform: translateY(-3px); }
+    .team-avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      margin: 0 auto 14px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.1);
+    }
+    .team-name { font-size: 16px; font-weight: 600; color: var(--white); margin-bottom: 4px; }
+    .team-role {
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--terra-light); margin-bottom: 12px;
+    }
+    .team-bio { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.65; text-align: left; }
+
+    /* ─── STATS BAR ─── */
+    #stats {
+      background: var(--navy);
+      padding: 56px 0;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .stats-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 24px;
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 0;
+    }
+    .stat-block {
+      text-align: center; padding: 0 20px;
+      border-right: 1px solid rgba(255,255,255,0.08);
+    }
+    .stat-block:last-child { border-right: none; }
+    .stat-num {
+      font-family: var(--mono); font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 700; color: var(--white); line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-desc { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.5; }
+
+    /* ─── APP DOWNLOAD ─── */
+    #app {
+      background: var(--navy-mid);
+      padding: 80px 0;
+      text-align: center;
+    }
+    .app-inner { max-width: 640px; margin: 0 auto; padding: 0 24px; }
+    .app-tagline {
+      font-family: var(--mono); font-size: clamp(22px, 3vw, 32px);
+      font-weight: 700; letter-spacing: -0.5px;
+      margin-bottom: 14px;
+    }
+    .app-sub {
+      font-size: 15px; color: rgba(255,255,255,0.55); line-height: 1.7; margin-bottom: 32px;
+    }
+    .app-btns { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .app-btn {
+      display: inline-flex; align-items: center; gap: 11px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--white); text-decoration: none;
+      padding: 12px 22px; border-radius: 10px;
+      transition: all 0.2s;
+    }
+    .app-btn:hover { background: rgba(255,255,255,0.11); border-color: rgba(255,255,255,0.28); }
+    .app-btn-text { text-align: left; }
+    .app-btn-text .small { display: block; font-size: 10px; color: rgba(255,255,255,0.5); }
+    .app-btn-text .big { display: block; font-size: 16px; font-weight: 600; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: #050810;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 48px 0 32px;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 24px;
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 40px; margin-bottom: 40px;
+    }
+    .footer-brand-name {
+      font-family: var(--mono); font-size: 18px; font-weight: 700;
+      color: var(--white); margin-bottom: 10px;
+    }
+    .footer-brand-name span { color: var(--blue); }
+    .footer-tagline {
+      font-size: 13px; color: rgba(255,255,255,0.4); line-height: 1.6; margin-bottom: 18px;
+    }
+    .footer-socials { display: flex; gap: 10px; }
+    .footer-social {
+      width: 34px; height: 34px; border-radius: 7px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.5); text-decoration: none;
+      transition: all 0.2s;
+    }
+    .footer-social:hover { background: rgba(255,255,255,0.12); color: var(--white); }
+    .footer-col h5 {
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); margin-bottom: 14px;
+    }
+    .footer-col a {
+      display: block; font-size: 13px; color: rgba(255,255,255,0.5);
+      text-decoration: none; margin-bottom: 8px; transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--white); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 24px; display: flex;
+      align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .footer-copy { font-size: 12px; color: rgba(255,255,255,0.3); }
+    .footer-legal { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer-legal a {
+      font-size: 12px; color: rgba(255,255,255,0.3); text-decoration: none; transition: color 0.2s;
+    }
+    .footer-legal a:hover { color: rgba(255,255,255,0.6); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      .pricing-grid { grid-template-columns: repeat(2,1fr); }
+      .pricing-card.popular { transform: none; }
+      .pricing-card.popular:hover { transform: translateY(-4px); }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .story-grid, .about-grid { grid-template-columns: 1fr; }
+      .story-sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .nav-mobile.open {
+        display: flex; flex-direction: column;
+        background: var(--navy-mid); border-top: 1px solid rgba(255,255,255,0.08);
+        padding: 12px 24px 20px;
+      }
+      .nav-mobile.open a {
+        font-size: 15px; color: rgba(255,255,255,0.75); text-decoration: none;
+        padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+      }
+      .steps-grid, .features-grid { grid-template-columns: 1fr; }
+      .steps-grid::before { display: none; }
+      .step-card { margin: 0 0 12px; }
+      .team-grid { grid-template-columns: 1fr; }
+      .stats-inner { grid-template-columns: repeat(2,1fr); row-gap: 32px; }
+      .stat-block:nth-child(2n) { border-right: none; }
+      .stat-block { border-right: 1px solid rgba(255,255,255,0.08); }
+      .stat-block:nth-child(2) { border-right: none; }
+      .story-sidebar { grid-template-columns: 1fr; }
+      .vm-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 500px) {
+      .pricing-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .hero-headline { letter-spacing: -1px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ NAV ══════════════════════════════ -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="#">Flow<span>Crux</span></a>
+    <ul class="nav-links">
+      <li><a href="#story">Our Story</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#pricing" class="nav-cta">Start Free</a></li>
+    </ul>
+    <button class="nav-hamburger" onclick="document.querySelector('.nav-mobile').classList.toggle('open')" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav-mobile">
+    <a href="#story">Our Story</a>
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#about">About</a>
+    <a href="#pricing" style="color:var(--blue)!important;font-weight:600;">Start Free →</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════ HERO (V2) ══════════════════════════════ -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow fade-in">Workflow Automation for Indian Teams</div>
+
+    <h1 class="hero-headline fade-in fd1">
+      Your team spends<br>
+      <span class="stat">11 hours a week</span><br>
+      on tasks that should<br>already be automated.
+    </h1>
+
+    <div class="hero-cost-callout fade-in fd2">
+      <p>
+        That's <strong><span class="mono">572 hours a year</span></strong> per employee.
+        At a ₹25,000/month salary, you're burning
+        <strong>₹1.76 lakhs annually per person</strong> on work a
+        <strong><span class="mono">₹999/month tool</span></strong> could eliminate.
+        The math isn't complicated — the decision is.
+      </p>
+    </div>
+
+    <div class="hero-ctas fade-in fd3">
+      <a href="#pricing" class="btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/></svg>
+        Calculate Your Team's Waste →
+      </a>
+      <a href="#pricing" class="btn-secondary">Start Free Today</a>
+    </div>
+
+    <div class="trust-bar fade-in fd4">
+      <span class="trust-label">Trusted by</span>
+      <div class="trust-items">
+        <span class="trust-item">
+          <svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          2,400+ teams across India
+        </span>
+        <span class="trust-item">
+          <svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          No credit card required
+        </span>
+        <span class="trust-item">
+          <svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Setup in under 10 minutes
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ STATS BAR ══════════════════════════════ -->
+<section id="stats">
+  <div class="stats-inner">
+    <div class="stat-block">
+      <div class="stat-num" data-count="2400" data-suffix="+">0</div>
+      <div class="stat-desc">teams automated<br>across India</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num" data-text="₹4.2 Cr">₹0</div>
+      <div class="stat-desc">saved in manual<br>work costs</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num" data-decimal="11.3" data-suffix=" hrs">0</div>
+      <div class="stat-desc">reclaimed per user<br>per week</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num" data-decimal="4.9" data-suffix="/5">0</div>
+      <div class="stat-desc">average rating from<br>verified customers</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ FOUNDER STORY (V1) ══════════════════════════════ -->
+<section id="story">
+  <div class="section-inner">
+    <div class="story-grid">
+
+      <!-- Left: narrative -->
+      <div class="story-text">
+        <div class="story-label fade-in">The Founder's Story</div>
+        <h2 class="story-headline fade-in fd1">I spent eight years watching brilliant people do work that machines should be doing.</h2>
+
+        <div class="fade-in fd2">
+          <p>For nearly a decade, I ran operations for a fast-scaling e-commerce business — selling home and sports products into the US market through a leading global marketplace. We sourced manufacturing from China, managed supplier relationships across time zones, tracked inventory velocity across dozens of SKUs, and made pricing decisions in real time based on competitor movements.</p>
+          <p>By any measure, I had an exceptional team. Sharp, fast, deeply knowledgeable about our product categories. People who could spot a pricing anomaly in three seconds, who understood the subtle art of supplier negotiation, who knew instinctively when a reorder needed to be expedited and when it could wait.</p>
+          <p>And every single week, I watched those people spend a staggering portion of their time doing things that had nothing to do with any of that. <strong>Copy-pasting inventory numbers from one spreadsheet into another.</strong> Manually triggering reorder emails that followed the exact same template every single time. Chasing supplier confirmations over WhatsApp because there was no system to track whether a message had been read, let alone acted on. Re-keying sales data from our marketplace dashboard into our P&amp;L model by hand — every Friday, without fail.</p>
+
+          <div class="stat-callout fade-in">
+            <div class="stat-callout-num">30%</div>
+            <div class="stat-callout-label">of every working week — gone.<br>Not to strategy. Not to customers.<br>To tasks a basic automation could handle in seconds.</div>
+          </div>
+
+          <p>One Friday evening I sat down and added it all up properly. Not a rough estimate — an actual accounting of hours, task by task, person by person across the team. The number that came back stopped me cold. <em>Thirty percent of the week. Gone.</em> Not to supplier relationships or pricing decisions or product development. To mechanical, repetitive, zero-judgment tasks that existed only because we didn't have the right tools talking to each other.</p>
+          <p>I looked at what was available for teams like ours. Enterprise automation platforms built for Fortune 500 IT departments: overkill, expensive, requiring a developer to configure and maintain. Generic tools with no WhatsApp integration, no INR pricing, no support team that understood how Indian SMBs actually operate. That was the gap. That Friday evening was the moment I decided to fill it. That decision became FlowCrux.</p>
+        </div>
+
+        <div class="story-quote fade-in fd3">
+          <blockquote>"The best thing I ever did for my team was stop asking them to be human middleware between disconnected tools. FlowCrux is the product I needed for years — before I finally decided to build it myself."</blockquote>
+          <div class="quote-author">
+            <div class="quote-avatar">
+              <svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" fill="#3D2B1F"/><ellipse cx="20" cy="34" rx="14" ry="10" fill="#C1440E"/><ellipse cx="20" cy="17" rx="9" ry="9" fill="#C9896A"/><ellipse cx="20" cy="10" rx="9" ry="6" fill="#18100A"/><ellipse cx="13" cy="15" rx="3" ry="5" fill="#18100A"/><ellipse cx="27" cy="15" rx="3" ry="5" fill="#18100A"/></svg>
+            </div>
+            <div>
+              <div class="quote-author-name">Selva</div>
+              <div class="quote-author-role">Founder &amp; CEO, FlowCrux</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: sidebar cards -->
+      <div class="story-sidebar fade-in fd3">
+        <div class="sidebar-card">
+          <h4>Tasks stealing the week</h4>
+          <ul class="sidebar-list">
+            <li>Manual inventory data entry across spreadsheets</li>
+            <li>Reorder emails triggered by memory, not rules</li>
+            <li>Supplier follow-ups chased over WhatsApp with no tracking</li>
+            <li>Competitive pricing checks done by hand each morning</li>
+            <li>Sales data re-keyed from marketplace into P&amp;L models</li>
+            <li>Stock alerts sent manually after checking dashboards</li>
+            <li>Invoice reconciliation done row-by-row, every week</li>
+          </ul>
+        </div>
+
+        <div class="sidebar-card dark-card">
+          <h4>The Friday Evening Calculation</h4>
+          <ul class="sidebar-list">
+            <li>5-person operations team</li>
+            <li>~12 hours per person, per week on automation-ready tasks</li>
+            <li>60 hours per week, team-wide</li>
+            <li>3,120 hours per year lost to mechanical work</li>
+            <li>Equivalent to 1.5 full-time employees doing nothing strategic</li>
+          </ul>
+        </div>
+
+        <div class="sidebar-card">
+          <h4>What Selva understood deeply</h4>
+          <ul class="sidebar-list">
+            <li>Supply chain management and full P&amp;L ownership</li>
+            <li>E-commerce operations on global marketplaces</li>
+            <li>Supplier sourcing, negotiation, and quality management</li>
+            <li>The true cost of a team's time wasted on the wrong work</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ FEATURES (V2) ══════════════════════════════ -->
+<section id="features">
+  <div class="section-inner">
+    <div class="fade-in"><span class="section-tag tag-blue">Core Offering</span></div>
+    <h2 class="section-headline fade-in fd1">Built for how Indian teams actually work.</h2>
+    <p class="section-sub fade-in fd2">Every feature ships with a measurable outcome. We don't count buttons — we count hours saved.</p>
+
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-icon">
+          <svg width="20" height="20" fill="none" stroke="#2563EB" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="feature-stat">Save 11+ hrs/week per person</div>
+        <div class="feature-title">Eliminate the ops grind, permanently</div>
+        <div class="feature-desc">FlowCrux runs your daily manual workflows automatically — follow-up emails, order status updates, WhatsApp alerts, spreadsheet syncing — without a single line of code. What took half a day now takes zero minutes.</div>
+      </div>
+
+      <div class="feature-card fade-in fd1">
+        <div class="feature-icon">
+          <svg width="20" height="20" fill="none" stroke="#2563EB" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div class="feature-stat">Zero code · 10-minute setup</div>
+        <div class="feature-title">Your first automation, live in 10 minutes</div>
+        <div class="feature-desc">No developer. No IT ticket. No three-week implementation. Pick a template, connect your tools with one click, and your first automation is live before your next chai break. If you can use a spreadsheet, you can use FlowCrux.</div>
+      </div>
+
+      <div class="feature-card fade-in fd2">
+        <div class="feature-icon">
+          <svg width="20" height="20" fill="none" stroke="#2563EB" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <div class="feature-stat">Connect 50+ tools instantly</div>
+        <div class="feature-title">Works with everything your team already uses</div>
+        <div class="feature-desc">Google Sheets, Gmail, WhatsApp Business, Tally, Zoho, WooCommerce, Shiprocket, Razorpay, Slack — FlowCrux connects the tools your team relies on daily. No ripping and replacing your existing stack.</div>
+      </div>
+
+      <div class="feature-card fade-in fd3">
+        <div class="feature-icon">
+          <svg width="20" height="20" fill="none" stroke="#2563EB" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="feature-stat">Live ROI dashboard</div>
+        <div class="feature-title">See time saved in real time</div>
+        <div class="feature-desc">Your FlowCrux dashboard shows automations run, tasks eliminated, hours saved, and cost avoided — updated live. No guessing whether automation is working. You'll see the ROI compound every single day.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ HOW IT WORKS (V1 framing) ══════════════════════════════ -->
+<section id="how">
+  <div class="section-inner">
+    <div class="steps-header">
+      <div class="fade-in"><span class="section-tag tag-blue">How It Works</span></div>
+      <h2 class="section-headline fade-in fd1">From setup to time saved — in under an hour.</h2>
+      <p class="section-sub fade-in fd2">Three steps. No IT department. No implementation partner. Just your team and a browser tab.</p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card fade-in">
+        <div class="step-number">01</div>
+        <div class="step-title">Connect Your Tools</div>
+        <div class="step-desc">Select from our library of one-click integrations — Google Sheets, WhatsApp Business, Gmail, your order management platform, inventory tracker, and more. Each connection is authorised securely in seconds, not days.</div>
+        <span class="step-tag">One-click integrations</span>
+      </div>
+
+      <div class="step-card fade-in fd1">
+        <div class="step-number">02</div>
+        <div class="step-title">Build Your First Automation</div>
+        <div class="step-desc">Open the visual workflow builder. Define your trigger, your conditions, your action. "When column B drops below 50, send this WhatsApp to this number and log it in this sheet." Plain language. Live in minutes. No code, ever.</div>
+        <span class="step-tag">Visual builder, no code</span>
+      </div>
+
+      <div class="step-card fade-in fd2">
+        <div class="step-number">03</div>
+        <div class="step-title">Watch Your Team Reclaim Their Week</div>
+        <div class="step-desc">Your automations run silently in the background. Your live dashboard shows exactly how many runs completed, how many hours were saved, and which workflows are active. Your team focuses on work that actually requires a human.</div>
+        <span class="step-tag">Live time-saved dashboard</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ PRICING (V2 framing) ══════════════════════════════ -->
+<section id="pricing">
+  <div class="section-inner">
+    <div class="pricing-header">
+      <div class="fade-in"><span class="section-tag tag-blue">Pricing</span></div>
+      <h2 class="section-headline fade-in fd1">The cost of FlowCrux is a rounding error<br>next to the cost of not using it.</h2>
+      <p class="section-sub fade-in fd2">Every plan comes with a 14-day free trial. No credit card required. Cancel anytime.<br>INR pricing — UPI and netbanking accepted.</p>
+    </div>
+
+    <div class="pricing-grid">
+
+      <!-- FREE -->
+      <div class="pricing-card fade-in">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">
+          <span class="plan-currency">₹</span>
+          <span class="plan-amount">0</span>
+          <span class="plan-period">/month</span>
+        </div>
+        <div class="plan-roi">
+          <svg width="13" height="13" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Free forever — no time limit
+        </div>
+        <hr class="plan-divider">
+        <ul class="plan-features">
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>3 active automations</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>1 user</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>500 runs/month</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Core integrations</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Community support</li>
+        </ul>
+        <button class="btn-plan">Get Started Free</button>
+      </div>
+
+      <!-- PRO -->
+      <div class="pricing-card popular fade-in fd1">
+        <div class="popular-badge">Most Popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">
+          <span class="plan-currency">₹</span>
+          <span class="plan-amount">999</span>
+          <span class="plan-period">/month</span>
+        </div>
+        <div class="plan-roi">
+          <svg width="13" height="13" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Pays for itself with just 2.4 hrs saved
+        </div>
+        <hr class="plan-divider">
+        <ul class="plan-features">
+          <li><svg width="14" height="14" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>25 active automations</li>
+          <li><svg width="14" height="14" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>5 users</li>
+          <li><svg width="14" height="14" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>10,000 runs/month</li>
+          <li><svg width="14" height="14" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>All 50+ integrations</li>
+          <li><svg width="14" height="14" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>WhatsApp Business integration</li>
+          <li><svg width="14" height="14" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Priority email support</li>
+          <li><svg width="14" height="14" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Live ROI dashboard</li>
+        </ul>
+        <button class="btn-plan">Start 14-Day Free Trial</button>
+      </div>
+
+      <!-- TEAM -->
+      <div class="pricing-card fade-in fd2">
+        <div class="plan-name">Team</div>
+        <div class="plan-price">
+          <span class="plan-currency">₹</span>
+          <span class="plan-amount">2,499</span>
+          <span class="plan-period">/month</span>
+        </div>
+        <div class="plan-roi">
+          <svg width="13" height="13" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Avg team saves ₹8L+/yr at this tier
+        </div>
+        <hr class="plan-divider">
+        <ul class="plan-features">
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Unlimited automations</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>20 users</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>100,000 runs/month</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Team permissions &amp; roles</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Advanced analytics</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Dedicated onboarding call</li>
+        </ul>
+        <button class="btn-plan">Start 14-Day Free Trial</button>
+      </div>
+
+      <!-- ENTERPRISE -->
+      <div class="pricing-card fade-in fd3">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price">
+          <span class="plan-currency">₹</span>
+          <span class="plan-amount">9,999</span>
+          <span class="plan-period">+/month</span>
+        </div>
+        <div class="plan-roi">
+          <svg width="13" height="13" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Custom SLA · dedicated support
+        </div>
+        <hr class="plan-divider">
+        <ul class="plan-features">
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Custom automation limits</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Unlimited users</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Custom run limits</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>SSO &amp; audit logs</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Dedicated success manager</li>
+          <li><svg width="14" height="14" fill="none" stroke="#16A34A" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>99.9% uptime SLA</li>
+        </ul>
+        <button class="btn-plan">Contact Sales</button>
+      </div>
+
+    </div>
+    <div class="pricing-note fade-in">All prices in INR · GST invoices available · Cancel anytime · UPI &amp; netbanking accepted</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ COMPARISON ══════════════════════════════ -->
+<section id="comparison">
+  <div class="section-inner">
+    <div class="fade-in"><span class="section-tag">Why Teams Switch to FlowCrux</span></div>
+    <h2 class="section-headline fade-in fd1">Built for India — not retrofitted for it.</h2>
+    <p class="section-sub dark fade-in fd2">Most automation tools were designed for US enterprise budgets on US time zones. FlowCrux was built from day one for the way Indian teams work.</p>
+
+    <div class="comp-table-wrap fade-in fd2">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th style="width:26%">Feature</th>
+            <th class="us-col" style="width:18%">FlowCrux</th>
+            <th style="width:18%">Competitor A</th>
+            <th style="width:18%">Competitor B</th>
+            <th style="width:18%">Competitor C</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>INR Pricing (no USD)</td>
+            <td class="us-col"><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="partial">Partial</span></td>
+          </tr>
+          <tr>
+            <td>WhatsApp Business Integration</td>
+            <td class="us-col"><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="partial">Partial</span></td>
+            <td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>No-code visual builder</td>
+            <td class="us-col"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="partial">Partial</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>UPI &amp; Netbanking Payments</td>
+            <td class="us-col"><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>India-based customer support</td>
+            <td class="us-col"><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Dedicated onboarding (Pro+)</td>
+            <td class="us-col"><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Live ROI / time-saved dashboard</td>
+            <td class="us-col"><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="partial">Partial</span></td>
+          </tr>
+          <tr>
+            <td>Annual cost for 5 users</td>
+            <td class="us-col" style="font-family:'Space Mono',monospace;font-weight:600;">₹11,988</td>
+            <td>₹75,000+</td>
+            <td>₹60,000+</td>
+            <td>₹48,000+</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ ABOUT (V1) ══════════════════════════════ -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+
+      <!-- Left: text -->
+      <div>
+        <div class="fade-in"><span class="story-label">About FlowCrux</span></div>
+        <h2 class="about-headline fade-in fd1">Every Indian team deserves the automation leverage that Fortune 500 companies take for granted.</h2>
+        <p class="about-intro fade-in fd2">FlowCrux was founded in 2024 by an operator who lived the problem firsthand. We are a small, focused team building deeply useful software for the businesses that form the backbone of the Indian economy — growing SMBs, e-commerce operators, logistics teams, and service businesses ready to stop doing by hand what technology can do for them.</p>
+
+        <div class="vm-grid fade-in fd3">
+          <div class="vm-card">
+            <h4>Our Vision</h4>
+            <p>"Every team in India should have the automation leverage that only Fortune 500 companies had access to before."</p>
+          </div>
+          <div class="vm-card">
+            <h4>Our Mission</h4>
+            <p>"Make powerful workflow automation accessible, affordable, and genuinely useful for Indian teams."</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: workflow mockup -->
+      <div class="fade-in fd2">
+        <div class="workflow-mockup">
+          <div class="mockup-header">
+            <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+            <span class="mockup-title">FlowCrux — Live Workflow</span>
+          </div>
+          <div class="mockup-body">
+            <div class="wf-label">Inventory Reorder Automation · Running</div>
+            <div class="wf-row">
+              <div class="wf-node active">📊 Sheets: Stock Level</div>
+              <div class="wf-arrow">→</div>
+              <div class="wf-node">Check: Below 50?</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-node">✓ Condition met</div>
+              <div class="wf-arrow">→</div>
+              <div class="wf-node active">📧 Send Reorder Email</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-node active">💬 WhatsApp Alert</div>
+              <div class="wf-arrow">→</div>
+              <div class="wf-node">Log to Tracker</div>
+              <div class="wf-check">✓</div>
+            </div>
+            <div class="mockup-stats">
+              <div class="ms-item">
+                <div class="ms-num" style="color:var(--terra)">24</div>
+                <div class="ms-lbl">Runs this week</div>
+              </div>
+              <div class="ms-item">
+                <div class="ms-num" style="color:var(--green)">4.2h</div>
+                <div class="ms-lbl">Time saved</div>
+              </div>
+              <div class="ms-item">
+                <div class="ms-num" style="color:var(--gold)">₹0</div>
+                <div class="ms-lbl">Errors introduced</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Team -->
+    <div class="team-label fade-in">The team behind FlowCrux</div>
+    <div class="team-grid">
+
+      <div class="team-card fade-in">
+        <div class="team-avatar">
+          <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#3D2B1F"/><ellipse cx="32" cy="54" rx="22" ry="16" fill="#C1440E"/><ellipse cx="32" cy="27" rx="13" ry="13" fill="#C9896A"/><ellipse cx="32" cy="16" rx="13" ry="8" fill="#18100A"/><ellipse cx="22" cy="24" rx="4" ry="7" fill="#18100A"/><ellipse cx="42" cy="24" rx="4" ry="7" fill="#18100A"/><ellipse cx="27" cy="27" rx="2" ry="2" fill="#18100A"/><ellipse cx="37" cy="27" rx="2" ry="2" fill="#18100A"/><path d="M27 36 Q32 41 37 36" stroke="#A06B4A" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="19" cy="30" r="1.5" fill="#D4A843"/><circle cx="45" cy="30" r="1.5" fill="#D4A843"/></svg>
+        </div>
+        <div class="team-name">Selva</div>
+        <div class="team-role">Founder &amp; CEO</div>
+        <div class="team-bio">Eight years running operations and P&amp;L for a fast-scaling e-commerce business. Built FlowCrux to solve the automation gap she lived every week. She knows your pain because it was her pain first.</div>
+      </div>
+
+      <div class="team-card fade-in fd1">
+        <div class="team-avatar">
+          <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1A2744"/><ellipse cx="32" cy="54" rx="22" ry="16" fill="#2563EB"/><ellipse cx="32" cy="27" rx="13" ry="13" fill="#9DB4C8"/><ellipse cx="32" cy="16" rx="13" ry="8" fill="#18100A"/><ellipse cx="22" cy="24" rx="4" ry="7" fill="#18100A"/><ellipse cx="42" cy="24" rx="4" ry="7" fill="#18100A"/><ellipse cx="27" cy="27" rx="2" ry="2" fill="#18100A"/><ellipse cx="37" cy="27" rx="2" ry="2" fill="#18100A"/><path d="M27 36 Q32 41 37 36" stroke="#7A9AB0" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+        </div>
+        <div class="team-name">Arjun M.</div>
+        <div class="team-role">CTO</div>
+        <div class="team-bio">10 years building integration infrastructure at scale. Previously led platform engineering at a Series B fintech processing over ₹500 Cr in monthly transactions. Owns reliability, latency, and the uptime enterprise customers depend on.</div>
+      </div>
+
+      <div class="team-card fade-in fd2">
+        <div class="team-avatar">
+          <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" fill="#1A2A1A"/><ellipse cx="32" cy="54" rx="22" ry="16" fill="#16A34A"/><ellipse cx="32" cy="27" rx="13" ry="13" fill="#B8CDB5"/><ellipse cx="32" cy="16" rx="13" ry="8" fill="#18100A"/><ellipse cx="22" cy="24" rx="4" ry="7" fill="#18100A"/><ellipse cx="42" cy="24" rx="4" ry="7" fill="#18100A"/><ellipse cx="27" cy="27" rx="2" ry="2" fill="#18100A"/><ellipse cx="37" cy="27" rx="2" ry="2" fill="#18100A"/><path d="M27 36 Q32 41 37 36" stroke="#8FAE8C" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+        </div>
+        <div class="team-name">Meera K.</div>
+        <div class="team-role">Head of Customer Success</div>
+        <div class="team-bio">Onboarded 800+ B2B customers across her career. Obsessive about time-to-value. Every FlowCrux customer gets their first automation live within 24 hours of signing up — that's her personal metric.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ APP DOWNLOAD ══════════════════════════════ -->
+<section id="app">
+  <div class="app-inner">
+    <div class="fade-in"><span class="section-tag tag-blue">Mobile App</span></div>
+    <div class="app-tagline fade-in fd1">Your automations run even when you don't.</div>
+    <p class="app-sub fade-in fd2">Monitor live automation runs, check your ROI dashboard, and receive instant alerts — all from your phone. FlowCrux runs 24/7 so you can focus on what actually moves the business forward.</p>
+    <div class="app-btns fade-in fd3">
+      <a href="#" class="app-btn">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        <div class="app-btn-text">
+          <span class="small">Download on the</span>
+          <span class="big">App Store</span>
+        </div>
+      </a>
+      <a href="#" class="app-btn">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3.18 23.76c.28.16.61.19.93.08l12.45-7.19-2.68-2.67-10.7 9.78zM.44 2.07C.17 2.37 0 2.82 0 3.4v17.2c0 .58.17 1.03.44 1.33l.07.07 9.64-9.63v-.23L.51 2.01l-.07.06zM20.12 10.52l-2.74-1.59-3 2.99 3 2.99 2.75-1.59c.79-.45.79-1.36-.01-1.8zM3.18.24L15.63 7.43l-2.68 2.67L2.25.32A.86.86 0 0 1 3.18.24z"/></svg>
+        <div class="app-btn-text">
+          <span class="small">Get it on</span>
+          <span class="big">Google Play</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ FOOTER ══════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand-name">Flow<span>Crux</span></div>
+        <div class="footer-tagline">Workflow automation built for Indian teams. Affordable, India-first, zero code.</div>
+        <div class="footer-socials">
+          <a href="#" class="footer-social" aria-label="LinkedIn">
+            <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+          <a href="#" class="footer-social" aria-label="X / Twitter">
+            <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="#" class="footer-social" aria-label="YouTube">
+            <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-1.96C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.4 19.54C5.12 20 12 20 12 20s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58zM9.75 15.02V8.98L15.5 12l-5.75 3.02z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Product</h5>
+        <a href="#features">Features</a>
+        <a href="#how">How It Works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#comparison">Why FlowCrux</a>
+        <a href="#app">Mobile App</a>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <a href="#about">About Us</a>
+        <a href="#story">Founder Story</a>
+        <a href="#">Careers</a>
+        <a href="#">Blog</a>
+        <a href="#">Contact Us</a>
+      </div>
+      <div class="footer-col">
+        <h5>Legal</h5>
+        <a href="#">Terms &amp; Conditions</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Cookie Policy</a>
+        <a href="#">Data Processing</a>
+        <a href="#">Refund Policy</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2024 FlowCrux Technologies Pvt. Ltd. All rights reserved. Made in India.</div>
+      <div class="footer-legal">
+        <a href="#">Terms &amp; Conditions</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Intersection Observer: fade-in on scroll ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // ── Counter animation on stats ──
+  const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      statsObserver.unobserve(el);
+
+      if (el.dataset.text) {
+        // Static replacement after short delay
+        setTimeout(() => { el.textContent = el.dataset.text; }, 200);
+        return;
+      }
+
+      const target   = parseFloat(el.dataset.count || el.dataset.decimal || 0);
+      const suffix   = el.dataset.suffix || '';
+      const isDecimal = !!el.dataset.decimal;
+      const duration = 1600;
+      const start    = performance.now();
+
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const current = target * ease;
+        el.textContent = isDecimal
+          ? current.toFixed(1) + suffix
+          : Math.round(current).toLocaleString('en-IN') + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.stat-num[data-count], .stat-num[data-decimal], .stat-num[data-text]')
+    .forEach(el => statsObserver.observe(el));
+
+  // ── Nav hide on scroll down ──
+  let lastY = 0;
+  const navEl = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    navEl.style.transform = (y > lastY && y > 100) ? 'translateY(-100%)' : 'translateY(0)';
+    navEl.style.transition = 'transform 0.3s ease';
+    lastY = y;
+  }, { passive: true });
+</script>
+
+</body>
+</html>
